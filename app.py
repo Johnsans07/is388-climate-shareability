@@ -19,6 +19,7 @@ import streamlit as st
 from model_pipeline import (
     ARTIFACT_PATH,
     CLASS_ORDER,
+    ROOT_ARTIFACT_PATH,
     UNSUP_COLS,
     train_and_evaluate,
 )
@@ -42,8 +43,12 @@ HARI_MAP = {
 
 @st.cache_resource(show_spinner="Memuat model dan hasil evaluasi...")
 def load_artifacts() -> dict:
-    if Path(ARTIFACT_PATH).exists():
-        return joblib.load(ARTIFACT_PATH)
+    for candidate_path in (Path(ARTIFACT_PATH), Path(ROOT_ARTIFACT_PATH)):
+        if candidate_path.exists():
+            try:
+                return joblib.load(candidate_path)
+            except Exception:
+                pass
     return train_and_evaluate()
 
 

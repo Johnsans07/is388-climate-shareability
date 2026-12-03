@@ -45,8 +45,10 @@ from sklearn.preprocessing import OneHotEncoder, RobustScaler
 RANDOM_STATE = 42
 BASE_DIR = Path(__file__).resolve().parent
 DATA_PATH = BASE_DIR / "data" / "sustainability_social_media_posts.csv"
+ROOT_DATA_PATH = BASE_DIR / "sustainability_social_media_posts.csv"
 MODELS_DIR = BASE_DIR / "models"
 ARTIFACT_PATH = MODELS_DIR / "artifacts.joblib"
+ROOT_ARTIFACT_PATH = BASE_DIR / "artifacts.joblib"
 
 CAT_COLS = ["platform", "climate_topic", "hashtag", "user_location", "post_sentiment"]
 NUM_COLS = [
@@ -68,9 +70,21 @@ UNSUP_COLS = [
 ]
 
 
+def resolve_data_path(csv_path: Path = DATA_PATH) -> Path:
+    """Locate CSV in data/ subfolder or repository root."""
+    if csv_path.exists():
+        return csv_path
+    if ROOT_DATA_PATH.exists():
+        return ROOT_DATA_PATH
+    raise FileNotFoundError(
+        f"Dataset tidak ditemukan di {csv_path} maupun {ROOT_DATA_PATH}. "
+        "Pastikan sustainability_social_media_posts.csv sudah di-upload ke GitHub."
+    )
+
+
 def load_and_prepare_data(csv_path: Path = DATA_PATH) -> pd.DataFrame:
     """Load CSV and apply CRISP-DM preparation consistent with group report."""
-    df = pd.read_csv(csv_path)
+    df = pd.read_csv(resolve_data_path(csv_path))
     text_columns = [
         "username",
         "platform",
